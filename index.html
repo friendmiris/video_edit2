@@ -161,7 +161,7 @@ main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(330px,460px);ga
       <div class="hint">음원, 사진, 타이밍, 스타일을 .zip 하나에 담아요. 나중에 [프로젝트 열기]로 그대로 이어서 편집해요.</div>
       <div class="row fit" style="margin-top:8px"><button class="pri" id="bSaveProj2">프로젝트 저장 (.zip)</button><button id="bOpen2">프로젝트 열기</button></div>
       <hr>
-      <b>🎞 영상 녹화 (.webm)</b>
+      <b>🎞 영상 녹화 (mp4 또는 webm)</b>
       <div class="hint">처음부터 끝까지 실시간으로 재생하며 녹화해요. 노래 길이만큼 걸리고, 녹화 중에는 탭을 닫지 마세요.</div>
       <div class="row fit" style="margin-top:8px"><button class="warn" id="bRec">⏺ 녹화 시작</button><button id="bRecStop">중지</button></div>
       <div class="hint" id="recMsg"></div>
@@ -262,7 +262,7 @@ const audio=(()=>{const L={play:[],pause:[],seeked:[],ended:[]};
   async play(){if(!o.buf)return;await getAC().resume();if(!o.paused)return;if(o._off>=o.duration-0.02)o._off=0;o.paused=false;o._start();o.emit('play')},
   pause(){if(o.paused)return;const t=o.currentTime;o._stop();o._off=t;o.paused=true;o.emit('pause')}};
  return o})();
-let D=0,peaks=null,audioUrl=null,AC=null,MES=null,MDEST=null,raf=0,DL=null;
+let resExt='webm',D=0,peaks=null,audioUrl=null,AC=null,MES=null,MDEST=null,raf=0,DL=null;
 const dur=()=>D||60;
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const HB=[];
@@ -812,12 +812,12 @@ async function startRec(){
     audio.pause();getMES();await getAC().resume();try{MES.disconnect(MDEST)}catch(_){}MES.connect(MDEST);
     S.exporting=true;audio.currentTime=0;await new Promise(r=>setTimeout(r,150));
     const stream=cv.captureStream(30);MDEST.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-    const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
     if(!mime){toast('webm 녹화를 지원하지 않는 브라우저예요');S.exporting=false;return}
     chunks=[];rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6});
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     rec.onstop=()=>{S.exporting=false;try{MES.disconnect(MDEST)}catch(_){}
-      resBlob=new Blob(chunks,{type:'video/webm'});const v=$('#resV');v.src=URL.createObjectURL(resBlob);v.hidden=false;$('#bSaveV').hidden=false;
+      resExt=/mp4/.test(mime)?'mp4':'webm';resBlob=new Blob(chunks,{type:'video/'+resExt});const v=$('#resV');v.src=URL.createObjectURL(resBlob);v.hidden=false;$('#bSaveV').hidden=false;
       $('#recMsg').textContent='녹화 완료 · '+(resBlob.size/1048576).toFixed(1)+'MB. 확인하고 저장하세요.';rec=null;$('#bRec').disabled=false;render()};
     rec.start(250);$('#bRec').disabled=true;$('#recMsg').textContent='녹화 중… 노래가 끝날 때까지 기다려 주세요';
     await audio.play();
@@ -825,7 +825,7 @@ async function startRec(){
 }
 function stopRec(){if(rec&&rec.state!=='inactive'){audio.pause();rec.stop()}}
 $('#bRec').onclick=startRec;$('#bRecStop').onclick=stopRec;
-$('#bSaveV').onclick=()=>{if(resBlob)saveFile('lyric-video.webm',resBlob)};
+$('#bSaveV').onclick=()=>{if(resBlob)saveFile('lyric-video.'+(resExt||'webm'),resBlob)};
 
 /* ===== UI 연결 ===== */
 function fillSel(sel,opts){sel.innerHTML='';for(const [v,l] of Object.entries(opts)){const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)}}
