@@ -1,15 +1,28 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐러셀 스튜디오 (내 컴퓨터용)</title>
-<style>body{margin:0;background:#0f0e17;color:#eee;font:15px/1.7 'Pretendard','Noto Sans KR',system-ui,sans-serif;display:flex;justify-content:center}main{width:min(760px,92vw);padding:40px 0 70px}a{color:#b9a6ff}h1{margin:0 0 6px}h2{margin-top:30px;font-size:18px}.box{background:#1a1826;border:1px solid #2e2b45;border-radius:14px;padding:16px 18px;margin:12px 0}.btn{display:inline-block;background:#6f4cff;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px}code{background:#262338;border-radius:6px;padding:1px 6px}ol li{margin:6px 0}.warn{color:#ffd98a}</style></head><body><main>
-<p><a href="../index.html">← 목차로</a></p><h1>🖥️ 캐러셀 스튜디오 <small style="font-size:14px;color:#a9a4c8">내 컴퓨터용</small></h1>
-<p>이 도구는 <b>내 컴퓨터(맥/윈도우)에 설치해서 쓰는 프로그램</b>이라 웹사이트 안에 직접 들어 있을 수 없어요. 설치하면 아래 버튼으로 바로 열 수 있어요.</p>
-<div class="box"><a class="btn" href="http://localhost:8771" target="_blank" rel="noopener">▶ 내 컴퓨터의 캐러셀 스튜디오 열기</a><p class="hint" style="margin:10px 0 0;color:#a9a4c8;font-size:13px">설치돼 있고 바탕화면 「캐러셀 스튜디오」 아이콘으로 켜 둔 상태에서만 열려요. (주소: http://localhost:8771)</p></div>
-<h2>설치 방법 (한 번만)</h2><p>설치 안내 파일은 이 사이트에 포함되어 있지 않아요. 처음 작업한 Claude 대화에서 <code>캐러셀스튜디오_설치.md</code>를 받아 아래 순서대로 진행하세요.</p><ol>
-<li>설치 파일(<code>캐러셀스튜디오_설치.md</code>)을 <b>다운로드 폴더</b>에 둬요.</li>
-<li><b>Claude Code</b>를 설치하고 로그인해요 (<a href="https://claude.com/claude-code" target="_blank" rel="noopener">claude.com/claude-code</a>).</li>
-<li>Claude Code 창에 그 md 파일을 끌어다 놓고 <code>이 md 파일대로 캐러셀 스튜디오 설치해줘</code> 라고 말해요.</li>
-<li>설치가 끝나면 바탕화면에 「캐러셀 스튜디오」 아이콘이 생겨요. 더블클릭하면 위 버튼 주소가 열려요.</li></ol>
-<h2>알아둘 것</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li>내 컴퓨터 안에서만 돌아가고(외부에서 접속 불가), AI는 내 Claude Code 계정 사용량을 써요.</li>
-<li>사진 자동 찾기는 인터넷 이미지 검색을 쓰니 <span class="warn">게시하기 전에 사진 저작권·초상권을 꼭 확인</span>하세요.</li>
-<li>휴대폰에서는 설치할 수 없어요. 폰에서는 목차의 <a href="../cardnews2/index.html">카드뉴스</a>(웹 버전)를 쓰세요.</li></ul></div>
-</main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐러셀 스튜디오 설치와 사용법</title><link rel="stylesheet" href="../guide/style.css"></head><body><main>
+<nav><a href="../">콘텐츠 스튜디오</a><a href="../guide/">전체 도구 사용법</a></nav>
+<h1>캐러셀 스튜디오 사용법</h1><p>Windows 10·11 또는 Mac에서 인스타그램 표지와 본문 카드를 만들어요. AI 기획과 수정에는 내 컴퓨터에 로그인한 Claude Code 계정을 사용해요.</p>
+<section><h2>처음 한 번 설치하기</h2><ol>
+<li><a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>를 설치하고 로그인하세요.</li>
+<li>받은 설치 MD를 다운로드 폴더에 저장하세요. 파일을 선택하면 설치용 MD인지 이 컴퓨터에서 확인할 수 있어요.<br><label>설치 MD 선택 <input id="mdFile" type="file" accept=".md,text/markdown"></label><p id="fileStatus" role="status"></p></li>
+<li>받은 MD 파일을 Claude Code 창에 끌어다 놓고 아래 문장을 보내세요.
+<pre id="command">이 md 파일대로 캐러셀 스튜디오 설치해줘</pre><button id="copy" type="button">설치 문구 복사</button> <span role="status" id="status"></span></li>
+<li>글꼴과 프로그램을 받는 데 보통 3~10분 걸려요. Windows에서 Python이 없으면 설치 과정에서 추가 설치를 요청할 수 있어요. 승인 창에서 설치할 프로그램 이름을 확인하세요.</li>
+<li>설치가 끝나면 브라우저가 자동으로 열려요. <b>⚙ 설정</b>에서 계정 이름·인스타 아이디·말투를 적고 <b>설정 저장</b>을 누르세요.</li></ol></section>
+<section><h2>첫 캐러셀 만들기</h2><ol><li>첫 장은 <b>썸네일 제작</b>, 이어지는 장은 <b>본문 제작</b>을 선택하세요.</li><li>포맷을 고른 뒤 기획을 간단히 적고 <b>AI로 정리하기</b>를 누르세요. 예를 들어 “광주 동명동에서 주말에 들를 카페 세 곳을 한 장씩 소개해 줘”라고 적을 수 있어요.</li><li>장별 문구와 사진을 바꾸고 오른쪽 미리보기에서 확인하세요. 피드백 칸에 “표지 제목을 키우고 사진을 조금 어둡게 해줘”라고 적어도 돼요.</li><li><b>제작·저장</b>을 누르면 기본으로 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더에 저장돼요. 이미지 카드는 PNG, 영상 배경을 넣은 장은 MP4예요. 표지와 본문에 같은 주제명을 쓰면 한 폴더에 모여요.</li></ol></section>
+<section><h2>다음에 다시 열기</h2><p>바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하세요. 실행한 컴퓨터에서 아래 버튼으로 화면을 열 수 있어요.</p>
+<a class="btn" href="http://localhost:8771" target="_blank" rel="noopener">내 컴퓨터의 스튜디오 열기</a>
+<details><summary>화면이 열리지 않을 때</summary><p>먼저 바탕화면 아이콘으로 실행한 뒤 브라우저에서 <code>http://localhost:8771</code>을 여세요. 계속 열리지 않으면 설치 폴더의 <code>server.log</code>를 Claude Code에 첨부해 확인하세요.</p></details></section>
+</main><script>
+document.querySelector('#mdFile').onchange=async event=>{
+ const file=event.target.files[0];
+ const output=document.querySelector('#fileStatus');
+ output.textContent='';
+ if(!file)return;
+ try{
+  const text=await file.text();
+  output.textContent=text.includes('<!-- FILE: setup.py -->')&&text.includes('<!-- FILE: server.py -->')?
+   file.name+' · 설치 파일 묶음을 확인했어요. 이 파일을 Claude Code에 첨부하세요.':
+   '설치 파일 묶음을 찾지 못했어요. 캐러셀 스튜디오 설치 MD를 선택하세요.';
+ }catch{output.textContent='파일을 읽지 못했어요. 다시 선택하세요.'}
+};
+document.querySelector('#copy').onclick=async()=>{const status=document.querySelector('#status');try{await navigator.clipboard.writeText(document.querySelector('#command').textContent);status.textContent='복사했어요.'}catch{status.textContent='위 문장을 선택해서 복사하세요.'}};</script></body></html>
