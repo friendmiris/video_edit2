@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐러셀 스튜디오 설치와 사용법</title><link rel="stylesheet" href="../guide/style.css"></head><body><main>
 <nav><a href="../">콘텐츠 스튜디오</a><a href="../guide/">전체 도구 사용법</a></nav>
 <h1>캐러셀 스튜디오 사용법</h1><p>Windows 10·11 또는 Mac에서 인스타그램 표지와 본문 카드를 만들어요. AI 기획과 수정에는 내 컴퓨터에 로그인한 Claude Code 계정을 사용해요.</p>
+<nav aria-label="사용법 바로가기"><a href="#windows">처음 설치</a><a href="#account">계정·로고 설정</a><a href="#first">첫 카드 제작</a><a href="#reference">인스타 캡처 따라 만들기</a><a href="#revise">사진·카드 수정</a><a href="#saved">저장·다시 열기</a></nav>
 <section id="windows"><h2>Windows에서 처음 설치하기</h2>
 <p>설치할 PC에서 진행하세요. 클라우드 채팅에 “설치해줘”라고 입력하면 내 PC의 바탕화면이나 프로그램 폴더에는 설치되지 않아요.</p>
 <ol><li>받은 <b>캐러셀 스튜디오 설치 MD</b>를 PC에 저장하세요. 긴 파일명도 그대로 쓸 수 있어요.</li>
@@ -58,8 +59,14 @@
 <p>PC에서 직접 실행한 <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>에 로그인하세요. 설치 MD를 그 창에 끌어다 놓고 아래 문장을 보내세요. AI 제작 기능도 이 PC의 Claude Code 로그인을 사용해요.</p>
 <pre id="command">이 md 파일대로 캐러셀 스튜디오 설치해줘</pre><button id="copy" type="button">설치 문구 복사</button> <span role="status" id="status"></span>
 <details><summary>내가 받은 MD가 설치용인지 확인하기</summary><label>설치 MD 선택 <input id="mdFile" type="file" accept=".md,text/markdown"></label><p id="fileStatus" role="status"></p></details></section>
-<section><h2>설치가 끝나면</h2><p>브라우저에서 <code>http://localhost:8771</code>이 열리면 <b>⚙ 설정 → 계정 이름·인스타 아이디·말투 → 설정 저장</b> 순서로 진행하세요. 다음부터는 바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하면 돼요.</p></section>
-<section><h2>첫 캐러셀 만들기</h2><ol><li>첫 장은 <b>썸네일 제작</b>, 이어지는 장은 <b>본문 제작</b>을 선택하세요.</li><li>포맷을 고른 뒤 기획을 간단히 적고 <b>AI로 정리하기</b>를 누르세요. 예를 들어 “광주 동명동에서 주말에 들를 카페 세 곳을 한 장씩 소개해 줘”라고 적을 수 있어요.</li><li>장별 문구와 사진을 바꾸고 오른쪽 미리보기에서 확인하세요. 피드백 칸에 “표지 제목을 키우고 사진을 조금 어둡게 해줘”라고 적어도 돼요.</li><li><b>제작·저장</b>을 누르면 기본으로 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더에 저장돼요. 이미지 카드는 PNG, 영상 배경을 넣은 장은 MP4예요. 표지와 본문에 같은 주제명을 쓰면 한 폴더에 모여요.</li></ol></section>
+<section id="account"><h2>처음 설정할 때 무엇을 적나요?</h2><p>브라우저에서 <code>http://localhost:8771</code>이 열리면 <b>⚙ 설정 → 계정 이름·인스타 아이디·말투 → 설정 저장</b> 순서로 진행하세요. 다음부터는 바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하면 돼요.</p></section>
+<section><h2>계정 이름·인스타 아이디·로고</h2><ul><li><b>계정·브랜드 이름</b>에는 행사나 단체 이름을 적으세요. 계정 소개·주 독자·말투는 AI가 문구를 쓸 때 참고해요. 예를 들어 “광주 20대 대상, 존댓말, 일정과 장소를 짧게”처럼 적으면 돼요.</li><li><b>인스타 아이디</b>는 글자 로고에 쓰여요. 연습할 때는 비워 두거나 <code>@연습용</code>을 적어도 돼요. 의뢰받은 카드라면 의뢰인이 지정한 계정, 행사 홍보라면 행사 공식 계정을 적으세요. 입력만으로 인스타 로그인이나 게시가 되지는 않아요.</li><li><b>로고</b>에서 아이디 글자·로고 이미지·없음 중 하나를 고르고 <b>설정 저장</b>을 누르세요.</li></ul></section>
+<section id="first"><h2>첫 캐러셀 만들기</h2><ol><li>첫 장은 <b>썸네일 제작</b>, 이어지는 장은 <b>본문 제작</b>을 선택하세요.</li><li>포맷을 고른 뒤 기획을 간단히 적고 <b>AI로 정리하기</b>를 누르세요. 예를 들어 “광주 동명동에서 주말에 들를 카페 세 곳을 한 장씩 소개해 줘”라고 적을 수 있어요.</li><li>장별 문구와 사진을 바꾸고 오른쪽 미리보기에서 확인하세요. 피드백 칸에 “표지 제목을 키우고 사진을 조금 어둡게 해줘”라고 적어도 돼요.</li><li><b>제작·저장</b>을 누르면 기본으로 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더에 저장돼요. 이미지 카드는 PNG, 영상 배경을 넣은 장은 MP4예요. 표지와 본문에 같은 주제명을 쓰면 한 폴더에 모여요.</li></ol></section>
+<section><h2>행사 안내 카드로 연습하기</h2><p>썸네일에서는 <b>타이틀형</b>으로 표지를 만들고, 본문에서는 <b>제목+본문형</b>을 고르세요. 아래 예시를 기획에 넣고 행사명과 내용을 바꿔 보세요.</p>
+<pre id="planExample">동명동 크리스마스 전시를 소개하는 본문 카드 3장을 만들어줘.
+1장은 전시 소개, 2장은 현장에서 해볼 체험, 3장은 예약 방법으로 구성해줘.
+각 장의 제목은 한 줄로 쓰고, 아직 정해지지 않은 일정과 장소는 빈칸으로 남겨줘.</pre><button id="copyPlan" type="button">기획 예시 복사</button> <span id="planStatus" role="status"></span>
+<p>문구를 직접 쓰려면 <b>AI 없이 직접 작성</b>을 선택하세요.</p></section>
 <section id="reference"><h2>마음에 드는 인스타 카드뉴스를 내 포맷으로 만들기</h2>
 <ol><li>인스타에서 참고할 카드 한 장이 잘 보이게 캡처하세요. 같은 배치의 예시가 여러 장이면 함께 준비해도 돼요.</li>
 <li>캐러셀 스튜디오에서 표지를 만들 때는 <b>썸네일 제작</b>, 본문을 만들 때는 <b>본문 제작</b>으로 들어가 <b>＋ 포맷 추가</b>를 누르세요.</li>
@@ -67,6 +74,9 @@
 <pre id="referenceNote">캡처처럼 사진을 위에 크게 놓고, 아래 흰 박스에 제목 두 줄과 행사 일정을 넣어줘. 제목 위치와 여백은 유지하고, 사진·제목·일정은 행사마다 바꿀 수 있게 해줘.</pre>
 <button id="copyReference" type="button">메모 예시 복사</button> <span id="referenceStatus" role="status"></span>
 <p><b>포맷 만들기</b>를 누르면 AI가 캡처를 분석해 편집 가능한 포맷을 만들고 자동으로 선택해요. 여기에 내 기획을 넣어 제작하세요. 미리보기에서 글꼴·여백이 다르면 피드백 칸에 “제목을 한 줄 위로, 좌우 여백을 더 넓게”처럼 적고 <b>피드백 전체 반영하기</b>를 누르세요. 수정한 배치도 <b>이 디자인을 포맷으로 저장</b>해 다시 쓸 수 있어요.</p></section>
+<section id="revise"><h2>사진 바꾸기와 한 장만 수정하기</h2>
+<ul><li><b>사진 바꾸기</b> — 자동으로 찾은 사진이 마음에 들지 않으면 다른 후보를 고르거나 내 사진을 해당 장의 사진 칸에 끌어다 놓으세요. 영상 배경을 원하면 MP4 또는 MOV 파일을 넣으세요.</li><li><b>한 장만 고치기</b> — 예를 들어 2장만 바꾸려면 그 카드 미리보기 아래 <b>💬 이 장 피드백</b>에 “날짜만 굵게 하고 사진을 조금 밝게 해줘”라고 적으세요. 전체 피드백과 다른 장의 피드백 칸을 비운 뒤 <b>피드백 전체 반영하기</b>를 누르면 내용이 적힌 장만 수정해요.</li><li><b>여러 장 함께 고치기</b> — ‘고칠 장’에서 대상을 고르고 <b>전체 피드백</b>에 공통 수정 사항을 적으세요. 결과를 되돌리려면 <b>↩ 이전 버전으로</b>를 누르세요.</li></ul></section>
+<section id="saved"><h2>저장한 디자인과 결과물은 어디에 있나요?</h2><ul><li><b>다음 행사에 같은 디자인 쓰기</b> — 피드백을 반영한 뒤 <b>이 디자인을 포맷으로 저장</b>을 누르고 이름을 붙이세요. 다음에는 해당 썸네일·본문 탭의 포맷 목록에서 골라 새 기획을 넣으면 돼요.</li><li><b>기존 카드 이어서 수정하기</b> — 상단의 <b>🕘 최근 작업</b>을 누르고 수정할 작업을 고르세요.</li><li><b>게시할 파일 찾기</b> — <b>제작·저장</b> 후 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더를 여세요. 설정에서 저장 위치를 바꿨다면 그 폴더에 있어요. 인스타에는 완성한 PNG·MP4 파일을 직접 올리세요.</li></ul></section>
 <section><h2>다음에 다시 열기</h2><p>바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하세요. 실행한 컴퓨터에서 아래 버튼으로 화면을 열 수 있어요.</p>
 <a class="btn" href="http://localhost:8771" target="_blank" rel="noopener">내 컴퓨터의 스튜디오 열기</a>
 <details><summary>화면이 열리지 않을 때</summary><p>먼저 바탕화면 아이콘으로 실행한 뒤 브라우저에서 <code>http://localhost:8771</code>을 여세요. 계속 열리지 않으면 설치 폴더의 <code>server.log</code>를 Claude Code에 첨부해 확인하세요.</p></details></section>
@@ -97,4 +107,5 @@ function bindCopy(button, source, message){
  };
 }
 bindCopy('#copy','#command','#status');
+bindCopy('#copyPlan','#planExample','#planStatus');
 bindCopy('#copyReference','#referenceNote','#referenceStatus');</script></body></html>
