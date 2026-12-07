@@ -1,22 +1,30 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>콘텐츠 스튜디오</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#2a2150 0,transparent 60%),#0f0e17;color:#eee;font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
-header{padding:56px 20px 8px;text-align:center}h1{margin:0;font-size:34px;letter-spacing:-.5px}p.sub{color:#a9a4c8;margin:10px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;width:min(1040px,92vw);padding:36px 0 60px}
-a.card{display:block;text-decoration:none;color:inherit;background:#1a1826;border:1px solid #2e2b45;border-radius:20px;padding:26px;transition:.18s;position:relative;overflow:hidden}
-a.card:hover{transform:translateY(-4px);border-color:#8b6cff;box-shadow:0 14px 40px #0008}
-.ic{font-size:44px}.card h2{margin:14px 0 6px;font-size:22px}.card p{margin:0;color:#b7b2d6;line-height:1.6;font-size:14px}
-.tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:11px;background:#262338;border-radius:20px;padding:3px 10px;color:#cfc9ee}
-.go{margin-top:18px;display:inline-block;background:#6f4cff;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px}
-footer{color:#6f6a8c;font-size:12px;padding-bottom:30px}
+:root{color-scheme:light;--page:#faf5ef;--panel:#fffdfb;--line:#eadbd9;--ink:#282024;--muted:#725e63;--rose:#bc3868;--wash:#f9efee}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:15px/1.55 Pretendard,'Noto Sans KR',system-ui,sans-serif}
+header,main{width:min(930px,calc(100% - 32px));margin:auto}
+header{padding:clamp(32px,6vw,64px) 0 22px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(28px,4vw,40px);letter-spacing:-.05em}
+.sub{margin:5px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:24px 0 48px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:inherit;text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--rose);box-shadow:0 4px 16px #7d314510}
+.card:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.ic{display:grid;place-items:center;width:44px;height:44px;background:var(--wash);border-radius:12px;font-size:24px}
+.card h2{margin:0;font-size:21px;letter-spacing:-.035em}.card small{font-size:12px;color:var(--muted);font-weight:500}
+.card p{margin:0;color:var(--muted);font-size:14px;word-break:keep-all}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}.tags span{padding:3px 9px;border-radius:20px;background:var(--wash);color:var(--muted);font-size:12px}
+.go{margin-top:4px;padding:6px 14px;border-radius:99px;background:var(--rose);color:white;font-weight:700;font-size:13px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:18px}}
 </style></head><body>
 <header><h1>🎬 콘텐츠 스튜디오</h1><p class="sub">쓰고 싶은 도구를 눌러서 시작하세요</p></header>
 <main class="grid">
 <a class="card" href="./lyric/"><div class="ic">🎵</div><h2>가사 영상 편집기</h2><p>노래와 사진·영상, 가사를 넣고 타이밍·효과를 꾸며서 mp4 영상으로 만들어요. 자동 싱크·자막 받아쓰기 지원.</p><div class="tags"><span>자동 싱크</span><span>자막 받아쓰기</span><span>mp4 내보내기</span></div><span class="go">열기 →</span></a>
 <a class="card" href="./shorts/"><div class="ic">📱</div><h2>유튜브 쇼츠 만들기</h2><p>주제만 넣으면 AI가 훅·장면·자막 대본을 써 주고, 사진·영상·음악을 얹어 세로 영상(mp4)으로 저장해요.</p><div class="tags"><span>AI 대본</span><span>세로 9:16</span><span>음악·자막</span></div><span class="go">열기 →</span></a>
-<a class="card" href="./cardnews2/index.html"><div class="ic">🎞</div><h2>카드뉴스 2</h2><p>유튜브 링크나 대본을 넣으면 AI가 카드뉴스로 바꿔 줘요. AI 없이 대본만으로도 만들 수 있어요. 디자인 6종, 글자 위치·색·사진 편집.</p><div class="tags"><span>유튜브 → 카드</span><span>디자인 6종</span><span>PNG zip</span></div><span class="go">열기 →</span></a>
-<a class="card" href="./carousel-local/index.html"><div class="ic">🖥️</div><h2>캐러셀 스튜디오 <small style="font-size:12px;color:#a9a4c8">내 컴퓨터용</small></h2><p>사진 자동 찾기·말로 피드백하기 같은 고급 기능이 있는 설치형 카드뉴스 도구예요. 내 컴퓨터에 설치해 쓰고, 여기서는 설치 안내와 바로 열기 버튼을 제공해요.</p><div class="tags"><span>설치형</span><span>AI 피드백</span><span>사진 자동 찾기</span></div><span class="go">안내 보기 →</span></a>
+<a class="card" href="./cardnews2/index.html"><div class="ic">🎞</div><h2>카드뉴스</h2><p>유튜브 링크나 대본을 넣으면 AI가 카드뉴스로 바꿔 줘요. AI 없이 대본만으로도 만들 수 있어요. 디자인 6종, 글자 위치·색·사진 편집.</p><div class="tags"><span>유튜브 → 카드</span><span>디자인 6종</span><span>PNG zip</span></div><span class="go">열기 →</span></a>
+<a class="card" href="./carousel-local/index.html"><div class="ic">🖥️</div><h2>캐러셀 스튜디오 <small>내 컴퓨터용</small></h2><p>사진 자동 찾기·말로 피드백하기 같은 고급 기능이 있는 설치형 카드뉴스 도구예요. 내 컴퓨터에 설치해 쓰고, 여기서는 설치 안내와 바로 열기 버튼을 제공해요.</p><div class="tags"><span>설치형</span><span>AI 피드백</span><span>사진 자동 찾기</span></div><span class="go">안내 보기 →</span></a>
 </main>
 
 </body></html>
