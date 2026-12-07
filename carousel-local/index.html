@@ -1,13 +1,64 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐러셀 스튜디오 설치와 사용법</title><link rel="stylesheet" href="../guide/style.css"></head><body><main>
 <nav><a href="../">콘텐츠 스튜디오</a><a href="../guide/">전체 도구 사용법</a></nav>
 <h1>캐러셀 스튜디오 사용법</h1><p>Windows 10·11 또는 Mac에서 인스타그램 표지와 본문 카드를 만들어요. AI 기획과 수정에는 내 컴퓨터에 로그인한 Claude Code 계정을 사용해요.</p>
-<section><h2>처음 한 번 설치하기</h2><ol>
-<li><a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>를 설치하고 로그인하세요.</li>
-<li>받은 설치 MD를 다운로드 폴더에 저장하세요. 파일을 선택하면 설치용 MD인지 이 컴퓨터에서 확인할 수 있어요.<br><label>설치 MD 선택 <input id="mdFile" type="file" accept=".md,text/markdown"></label><p id="fileStatus" role="status"></p></li>
-<li>받은 MD 파일을 Claude Code 창에 끌어다 놓고 아래 문장을 보내세요.
-<pre id="command">이 md 파일대로 캐러셀 스튜디오 설치해줘</pre><button id="copy" type="button">설치 문구 복사</button> <span role="status" id="status"></span></li>
-<li>글꼴과 프로그램을 받는 데 보통 3~10분 걸려요. Windows에서 Python이 없으면 설치 과정에서 추가 설치를 요청할 수 있어요. 승인 창에서 설치할 프로그램 이름을 확인하세요.</li>
-<li>설치가 끝나면 브라우저가 자동으로 열려요. <b>⚙ 설정</b>에서 계정 이름·인스타 아이디·말투를 적고 <b>설정 저장</b>을 누르세요.</li></ol></section>
+<section id="windows"><h2>Windows에서 처음 설치하기</h2>
+<p>설치할 PC에서 진행하세요. 클라우드 채팅에 “설치해줘”라고 입력하면 내 PC의 바탕화면이나 프로그램 폴더에는 설치되지 않아요.</p>
+<ol><li>받은 <b>캐러셀 스튜디오 설치 MD</b>를 PC에 저장하세요. 긴 파일명도 그대로 쓸 수 있어요.</li>
+<li>키보드에서 <b>Windows 키</b>를 누르고 <b>Windows PowerShell</b>을 검색해 여세요.</li>
+<li>아래 <b>PowerShell 명령 복사</b>를 누르고, 열린 PowerShell 창에 붙여넣은 뒤 <b>Enter</b>를 누르세요.</li>
+<li>파일 선택 창이 뜨면 저장해 둔 <b>.md 파일 → 열기</b>를 누르세요. 설치 프로그램이 파일을 풀고 실행돼요.</li></ol>
+<button id="copyPs" type="button">PowerShell 명령 복사</button> <span id="psStatus" role="status"></span>
+<details id="psDetails"><summary>복사할 명령 전체 보기</summary><pre id="psCommand">&amp; {
+    $ErrorActionPreference = &#x27;Stop&#x27;
+    Add-Type -AssemblyName System.Windows.Forms
+    $picker = New-Object System.Windows.Forms.OpenFileDialog
+    $picker.Title = &#x27;캐러셀 스튜디오 설치 MD를 선택하세요&#x27;
+    $picker.Filter = &#x27;Markdown (*.md)|*.md&#x27;
+    $picker.InitialDirectory = Join-Path $env:USERPROFILE &#x27;Downloads&#x27;
+    try {
+        if ($picker.ShowDialog() -ne &#x27;OK&#x27;) { return }
+        $mdPath = $picker.FileName
+    } finally {
+        $picker.Dispose()
+    }
+
+    $text = [IO.File]::ReadAllText($mdPath) -replace &quot;\r\n?&quot;, &quot;`n&quot;
+    $pattern = &#x27;(?ms)^&lt;!-- FILE: ([^\s]+)( base64)? --&gt;\n~{8}[a-z]*\n(.*?)\n~{8}(?=\n|$)&#x27;
+    $blocks = [regex]::Matches($text, $pattern)
+    $names = @($blocks | ForEach-Object { $_.Groups[1].Value })
+    foreach ($required in &#x27;setup.bat&#x27;,&#x27;setup.py&#x27;,&#x27;server.py&#x27;,&#x27;index.html&#x27;) {
+        if ($required -notin $names) { throw &#x27;설치용 MD 파일을 다시 선택하세요.&#x27; }
+    }
+
+    $installDir = Join-Path $env:USERPROFILE &#x27;carousel-studio&#x27;
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    foreach ($block in $blocks) {
+        $name = $block.Groups[1].Value
+        if ($name -notmatch &#x27;^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$&#x27; -or ($name.Split(&#x27;/&#x27;) -contains &#x27;..&#x27;)) {
+            throw &#x27;설치 파일 경로를 확인하세요.&#x27;
+        }
+        $path = Join-Path $installDir $name
+        $body = $block.Groups[3].Value
+        if ($block.Groups[2].Success) {
+            $bytes = [Convert]::FromBase64String($body)
+        } else {
+            $body += &quot;`n&quot;
+            if ($name.EndsWith(&#x27;.bat&#x27;)) { $body = $body.Replace(&quot;`n&quot;, &quot;`r`n&quot;) }
+            $bytes = $utf8.GetBytes($body)
+        }
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path)) | Out-Null
+        [IO.File]::WriteAllBytes($path, $bytes)
+    }
+    Write-Host &quot;$($blocks.Count)개 파일 준비 완료: $installDir&quot;
+    &amp; (Join-Path $installDir &#x27;setup.bat&#x27;)
+}</pre></details>
+<p>설치에는 보통 3~10분 걸려요. 글꼴을 받는 동안 창을 열어 두세요. Python이 없으면 설치 프로그램이 추가 설치를 시도해요.</p>
+<details><summary>“스크립트를 실행할 수 없습니다” 또는 Python 오류가 뜰 때</summary><p>“파일 준비 완료”가 표시됐다면 <b>Windows 키 + R</b>을 누르고 <code>%USERPROFILE%\carousel-studio</code>를 입력해 여세요. 그 폴더의 <b>setup.bat</b>을 더블클릭하세요. 폴더에 setup.bat이 없다면 위 명령으로 설치 MD부터 다시 선택하세요.</p><p>Python 자동 설치가 실패하면 <a href="https://www.python.org/downloads/windows/">Windows용 Python</a>을 설치하고 setup.bat을 다시 여세요.</p></details></section>
+<section><h2>내 PC에서 Claude Code로 설치하기 (Windows·Mac)</h2>
+<p>PC에서 직접 실행한 <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>에 로그인하세요. 설치 MD를 그 창에 끌어다 놓고 아래 문장을 보내세요. AI 제작 기능도 이 PC의 Claude Code 로그인을 사용해요.</p>
+<pre id="command">이 md 파일대로 캐러셀 스튜디오 설치해줘</pre><button id="copy" type="button">설치 문구 복사</button> <span role="status" id="status"></span>
+<details><summary>내가 받은 MD가 설치용인지 확인하기</summary><label>설치 MD 선택 <input id="mdFile" type="file" accept=".md,text/markdown"></label><p id="fileStatus" role="status"></p></details></section>
+<section><h2>설치가 끝나면</h2><p>브라우저에서 <code>http://localhost:8771</code>이 열리면 <b>⚙ 설정 → 계정 이름·인스타 아이디·말투 → 설정 저장</b> 순서로 진행하세요. 다음부터는 바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하면 돼요.</p></section>
 <section><h2>첫 캐러셀 만들기</h2><ol><li>첫 장은 <b>썸네일 제작</b>, 이어지는 장은 <b>본문 제작</b>을 선택하세요.</li><li>포맷을 고른 뒤 기획을 간단히 적고 <b>AI로 정리하기</b>를 누르세요. 예를 들어 “광주 동명동에서 주말에 들를 카페 세 곳을 한 장씩 소개해 줘”라고 적을 수 있어요.</li><li>장별 문구와 사진을 바꾸고 오른쪽 미리보기에서 확인하세요. 피드백 칸에 “표지 제목을 키우고 사진을 조금 어둡게 해줘”라고 적어도 돼요.</li><li><b>제작·저장</b>을 누르면 기본으로 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더에 저장돼요. 이미지 카드는 PNG, 영상 배경을 넣은 장은 MP4예요. 표지와 본문에 같은 주제명을 쓰면 한 폴더에 모여요.</li></ol></section>
 <section><h2>다음에 다시 열기</h2><p>바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하세요. 실행한 컴퓨터에서 아래 버튼으로 화면을 열 수 있어요.</p>
 <a class="btn" href="http://localhost:8771" target="_blank" rel="noopener">내 컴퓨터의 스튜디오 열기</a>
@@ -24,5 +75,11 @@ document.querySelector('#mdFile').onchange=async event=>{
    file.name+' · 설치 파일 묶음을 확인했어요. 이 파일을 Claude Code에 첨부하세요.':
    '설치 파일 묶음을 찾지 못했어요. 캐러셀 스튜디오 설치 MD를 선택하세요.';
  }catch{output.textContent='파일을 읽지 못했어요. 다시 선택하세요.'}
+};
+document.querySelector('#copyPs').onclick=async()=>{
+ const code=document.querySelector('#psCommand');
+ const status=document.querySelector('#psStatus');
+ try{await navigator.clipboard.writeText(code.textContent);status.textContent='복사했어요. 내 PC의 Windows PowerShell에 붙여넣으세요.'}
+ catch{document.querySelector('#psDetails').open=true;const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='명령을 선택했어요. Ctrl+C로 복사하세요.'}
 };
 document.querySelector('#copy').onclick=async()=>{const status=document.querySelector('#status');try{await navigator.clipboard.writeText(document.querySelector('#command').textContent);status.textContent='복사했어요.'}catch{status.textContent='위 문장을 선택해서 복사하세요.'}};</script></body></html>
