@@ -60,6 +60,13 @@
 <details><summary>내가 받은 MD가 설치용인지 확인하기</summary><label>설치 MD 선택 <input id="mdFile" type="file" accept=".md,text/markdown"></label><p id="fileStatus" role="status"></p></details></section>
 <section><h2>설치가 끝나면</h2><p>브라우저에서 <code>http://localhost:8771</code>이 열리면 <b>⚙ 설정 → 계정 이름·인스타 아이디·말투 → 설정 저장</b> 순서로 진행하세요. 다음부터는 바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하면 돼요.</p></section>
 <section><h2>첫 캐러셀 만들기</h2><ol><li>첫 장은 <b>썸네일 제작</b>, 이어지는 장은 <b>본문 제작</b>을 선택하세요.</li><li>포맷을 고른 뒤 기획을 간단히 적고 <b>AI로 정리하기</b>를 누르세요. 예를 들어 “광주 동명동에서 주말에 들를 카페 세 곳을 한 장씩 소개해 줘”라고 적을 수 있어요.</li><li>장별 문구와 사진을 바꾸고 오른쪽 미리보기에서 확인하세요. 피드백 칸에 “표지 제목을 키우고 사진을 조금 어둡게 해줘”라고 적어도 돼요.</li><li><b>제작·저장</b>을 누르면 기본으로 바탕화면의 <b>캐러셀 스튜디오 → 주제명</b> 폴더에 저장돼요. 이미지 카드는 PNG, 영상 배경을 넣은 장은 MP4예요. 표지와 본문에 같은 주제명을 쓰면 한 폴더에 모여요.</li></ol></section>
+<section id="reference"><h2>마음에 드는 인스타 카드뉴스를 내 포맷으로 만들기</h2>
+<ol><li>인스타에서 참고할 카드 한 장이 잘 보이게 캡처하세요. 같은 배치의 예시가 여러 장이면 함께 준비해도 돼요.</li>
+<li>캐러셀 스튜디오에서 표지를 만들 때는 <b>썸네일 제작</b>, 본문을 만들 때는 <b>본문 제작</b>으로 들어가 <b>＋ 포맷 추가</b>를 누르세요.</li>
+<li><b>레퍼런스 이미지</b> 칸에 캡처를 끌어다 놓고 포맷 이름을 적으세요. <b>메모</b>에는 유지할 배치와 바꿔 쓸 내용을 적으면 돼요.</li></ol>
+<pre id="referenceNote">캡처처럼 사진을 위에 크게 놓고, 아래 흰 박스에 제목 두 줄과 행사 일정을 넣어줘. 제목 위치와 여백은 유지하고, 사진·제목·일정은 행사마다 바꿀 수 있게 해줘.</pre>
+<button id="copyReference" type="button">메모 예시 복사</button> <span id="referenceStatus" role="status"></span>
+<p><b>포맷 만들기</b>를 누르면 AI가 캡처를 분석해 편집 가능한 포맷을 만들고 자동으로 선택해요. 여기에 내 기획을 넣어 제작하세요. 미리보기에서 글꼴·여백이 다르면 피드백 칸에 “제목을 한 줄 위로, 좌우 여백을 더 넓게”처럼 적고 <b>피드백 전체 반영하기</b>를 누르세요. 수정한 배치도 <b>이 디자인을 포맷으로 저장</b>해 다시 쓸 수 있어요.</p></section>
 <section><h2>다음에 다시 열기</h2><p>바탕화면의 <b>캐러셀 스튜디오</b> 아이콘을 더블클릭하세요. 실행한 컴퓨터에서 아래 버튼으로 화면을 열 수 있어요.</p>
 <a class="btn" href="http://localhost:8771" target="_blank" rel="noopener">내 컴퓨터의 스튜디오 열기</a>
 <details><summary>화면이 열리지 않을 때</summary><p>먼저 바탕화면 아이콘으로 실행한 뒤 브라우저에서 <code>http://localhost:8771</code>을 여세요. 계속 열리지 않으면 설치 폴더의 <code>server.log</code>를 Claude Code에 첨부해 확인하세요.</p></details></section>
@@ -82,4 +89,12 @@ document.querySelector('#copyPs').onclick=async()=>{
  try{await navigator.clipboard.writeText(code.textContent);status.textContent='복사했어요. 내 PC의 Windows PowerShell에 붙여넣으세요.'}
  catch{document.querySelector('#psDetails').open=true;const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='명령을 선택했어요. Ctrl+C로 복사하세요.'}
 };
-document.querySelector('#copy').onclick=async()=>{const status=document.querySelector('#status');try{await navigator.clipboard.writeText(document.querySelector('#command').textContent);status.textContent='복사했어요.'}catch{status.textContent='위 문장을 선택해서 복사하세요.'}};</script></body></html>
+function bindCopy(button, source, message){
+ document.querySelector(button).onclick=async()=>{
+  const status=document.querySelector(message);
+  try{await navigator.clipboard.writeText(document.querySelector(source).textContent);status.textContent='복사했어요.'}
+  catch{status.textContent='위 문장을 선택해서 복사하세요.'}
+ };
+}
+bindCopy('#copy','#command','#status');
+bindCopy('#copyReference','#referenceNote','#referenceStatus');</script></body></html>
