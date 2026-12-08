@@ -15,16 +15,21 @@ main{flex:1;display:grid;grid-template-columns:310px 1fr 330px;min-height:0}asid
 #bar{width:min(420px,90%);height:8px;background:#262338;border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--pri)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;padding:9px 16px;border-radius:10px;z-index:9}
 @media(max-width:900px){main{grid-template-columns:1fr;overflow:auto}aside{border:0}#cv{height:60vh}}
+</style><link rel="stylesheet" href="../studio-form.css"><style>
+[hidden]{display:none!important}body:has(#planner:not([hidden])){background:#faf5ef;height:auto;color:#282024}body:has(#planner:not([hidden])) header{background:#fffdfb;color:#282024;border-color:#eadbd9}body:has(#planner:not([hidden])) header .home{color:#282024}
+#planner .row{display:flex;flex-wrap:wrap}#planner .row>div{flex:1 1 150px}#planner #msg{color:#a52d59}#planner details{margin-bottom:12px}#planner .hint{color:#765b60}
 </style></head><body>
-<header><a class="home" href="../">🏠 콘텐츠 스튜디오</a><b>· 📱 유튜브 쇼츠</b><span style="flex:1"></span><a href="../guide/#shorts" target="_blank" rel="noopener" style="color:inherit">사용법</a><button id="bNew">새로 만들기</button><button id="bMake" class="pri">⚡ 영상(mp4) 만들기</button></header>
-<main>
-<aside>
- <b>🤖 AI로 쇼츠 대본 만들기</b>
- <label>주제 / 넣고 싶은 내용</label><textarea id="topic" rows="5" placeholder="예) 월세 지원금 신청할 때 꼭 알아야 할 3가지"></textarea>
+<header><a class="home" href="../">🏠 콘텐츠 스튜디오</a><b>· 📱 유튜브 쇼츠</b><span style="flex:1"></span><button id="planToggle" hidden>기획 화면</button><a href="../guide/#shorts" target="_blank" rel="noopener" style="color:inherit">사용법</a><button id="bNew">새로 만들기</button><button id="bMake" class="pri">⚡ 영상(mp4) 만들기</button></header>
+<div id="planner" class="studioForm"><div class="flow"><a href="../">콘텐츠 스튜디오</a><a href="../blog/">블로그 글쓰기</a></div><h1>쇼츠 빠르게 만들기</h1><div class="panel"> <label>주제 또는 직접 쓴 대본</label><textarea id="topic" rows="5" placeholder="예) 월세 지원금 신청할 때 꼭 알아야 할 3가지"></textarea>
  <div class="row"><div><label>길이</label><select id="secs"><option>20</option><option selected>30</option><option>45</option><option>60</option></select></div><div><label>말투</label><select id="tone"><option>친근하고 쉬운 말투</option><option>전문적이고 신뢰감 있는</option><option>감성적인</option><option>유머러스한</option></select></div></div>
  <label>채널/브랜드 설명 (선택)</label><input id="brandDesc" placeholder="예) 광주 청년 정보 채널">
- <div class="row fit" style="margin-top:10px"><button id="bAI" class="pri" style="flex:1">✨ AI로 대본 만들기</button></div><div id="msg"></div>
+ <div class="flow"><label>공개 유튜브 링크 (선택)<input type="url" id="sourceLink" placeholder="https://youtu.be/…"></label><label>사진·영상 첨부<input type="file" id="batchMedia" multiple accept="image/*,video/*"></label></div><p id="fileList" class="quiet"></p>
+ <div class="flow"><label>화면 비율<select id="frameRatio"><option value="1920">9:16 세로</option><option value="1350">4:5 세로</option><option value="1080">1:1 정사각</option></select></label><label>대본 방식<select id="scriptMode"><option value="ai">AI 자동 작성</option><option value="manual">직접 입력 · 줄마다 한 장면</option></select></label><label>대본 언어<select id="outputLanguage"><option>한국어</option><option>영어</option><option>일본어</option></select></label></div></div>
+ <div class="panel"><h2>영상 디자인</h2><div id="themes" class="styles"></div></div>
+ <div class="row fit" style="margin-top:10px"><button id="bAI" class="primary">장면 만들기</button></div><div id="msg"></div>
  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">접속 코드</summary><label>접속 코드 (관리자가 정한 경우만)</label><input id="code" type="password"></details>
+<button id="resume">현재 편집 열기</button></div><main id="editor" hidden>
+<aside>
  <hr><b>🎬 장면 목록</b><div class="hint" style="margin-bottom:6px">장면을 눌러 고쳐요. AI가 쓴 "추천 화면"과 읽을 대본은 장면 안에 같이 저장돼요.</div>
  <div id="list"></div><div class="row fit"><button id="bAdd">＋ 장면 추가</button><button id="bDup">복제</button><button id="bUp">▲</button><button id="bDn">▼</button><button id="bDel" class="warn">삭제</button></div>
  <hr><b>📋 영상 정보</b><label>제목</label><input id="vtitle"><label>설명란 + 해시태그</label><textarea id="vdesc" rows="5"></textarea><div class="row fit" style="margin-top:6px"><button id="bCopyDesc">복사</button><button id="bCopyScript">읽을 대본 전체 복사</button></div>
@@ -2027,7 +2032,7 @@ function stop(){playing=false;$('#bPlay').textContent='▶ 재생';cancelAnimati
 function seek(t){const was=playing;if(was)stop();tnow=clamp(t,0,total());draw();if(was)play()}
 /* ---------- UI ---------- */
 function renderList(){const L=$('#list');L.innerHTML='';S.scenes.forEach((sc,i)=>{const d=document.createElement('div');d.className='sc'+(i===cur?' on':'');d.innerHTML=`<b>장면 ${i+1} · ${sc.sec}초${sc.media?' · 🖼':''}</b><div class="cap"></div><div class="vis"></div>`;d.querySelector('.cap').textContent=sc.cap||'(자막 없음)';d.querySelector('.vis').textContent=sc.vis?'추천 화면: '+sc.vis:'';d.onclick=()=>{cur=i;seek(startOf(i)+.4);sync();renderList()};L.append(d)})}
-function sync(){const sc=S.scenes[cur];$('#cap').value=sc.cap;$('#nar').value=sc.nar;$('#vis').textContent=sc.vis?'💡 추천 화면: '+sc.vis:'';$('#sec').value=sc.sec;$('#motion').value=sc.motion;$('#c1').value=sc.c1;$('#c2').value=sc.c2;$('#dim').value=sc.dim;
+function sync(){const height=S.frameHeight||1920;if(cv.height!==height/2)cv.height=height/2;cv.style.aspectRatio='1080 / '+height;const sc=S.scenes[cur];$('#cap').value=sc.cap;$('#nar').value=sc.nar;$('#vis').textContent=sc.vis?'💡 추천 화면: '+sc.vis:'';$('#sec').value=sc.sec;$('#motion').value=sc.motion;$('#c1').value=sc.c1;$('#c2').value=sc.c2;$('#dim').value=sc.dim;
   $('#font').value=S.font;$('#fsize').value=S.fsize;$('#fcol').value=S.fcol;$('#scol').value=S.scol;$('#ypos').value=S.ypos;$('#canim').value=S.canim;$('#trans').value=S.trans;$('#handle').value=S.handle;$('#prog').checked=S.prog;$('#mvol').value=S.mvol;$('#vtitle').value=S.title;$('#vdesc').value=S.desc;$('#mname').textContent=S.musicName||'없음'}
 const upd=(id,fn)=>$('#'+id).addEventListener('input',e=>{fn(e.target,S.scenes[cur]);renderList();draw();save()});
 upd('cap',(e,s)=>s.cap=e.value);upd('nar',(e,s)=>s.nar=e.value);upd('sec',(e,s)=>s.sec=clamp(+e.value||4,1.5,15));upd('motion',(e,s)=>s.motion=e.value);upd('c1',(e,s)=>s.c1=e.value);upd('c2',(e,s)=>s.c2=e.value);upd('dim',(e,s)=>s.dim=+e.value);
@@ -2050,16 +2055,68 @@ $('#fMusic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#bMusicX').onclick=()=>{MBUF=null;MUSIC=null;S.musicName='';$('#mname').textContent='없음';save()};
 /* ---------- AI ---------- */
 $('#code').value=localStorage.getItem('studio-code')||'';
-$('#bAI').onclick=async()=>{const topic=$('#topic').value.trim();if(!topic)return toast('주제를 먼저 입력해 주세요');
-  if(S.scenes.length>3&&!confirm('지금 장면들이 AI 결과로 바뀌어요. 계속할까요?'))return;
-  const b=$('#bAI'),m=$('#msg');b.disabled=true;m.textContent='AI가 대본을 쓰는 중… (10~20초)';
-  try{localStorage.setItem('studio-code',$('#code').value);
-    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':$('#code').value},body:JSON.stringify({kind:'shorts',topic,seconds:+$('#secs').value,tone:$('#tone').value,brand:$('#brandDesc').value})});
-    const j=await r.json().catch(()=>({error:'서버 응답을 읽지 못했어요 (사이트가 Vercel에 배포돼 있어야 AI가 동작해요)'}));
-    if(!r.ok||!j.scenes)throw new Error(j.error||'AI 결과가 올바르지 않아요');
-    stop();S.scenes=j.scenes.slice(0,14).map((x,i)=>{const s=mk(String(x.caption||'').replace(/\\n/g,'\n'),clamp(+x.sec||4,2,10),i);s.nar=String(x.narration||'');s.vis=String(x.visual||'');return s});
-    S.title=j.title||'';S.desc=((j.description||'')+'\n\n'+(j.hashtags||[]).join(' ')).trim();cur=0;tnow=0;sync();renderList();draw();save();m.textContent='완료! 장면마다 사진·영상을 넣으면 더 좋아요. (추천 화면을 참고하세요)'}
-  catch(e){m.textContent='실패: '+(e.message||e)}finally{b.disabled=false}};
+const themes=[
+ {name:'시네마',sample:'오늘의 한 장면',colors:['#2a2545','#131526'],ink:'#fff3dd',y:68,effect:'fade'},
+ {name:'매거진',sample:'동네의 발견',colors:['#933959','#422b46'],ink:'#fff1df',y:55,effect:'slide'},
+ {name:'정보 브리핑',sample:'세 가지 포인트',colors:['#143d48','#12242e'],ink:'#beffde',y:48,effect:'pop'},
+ {name:'강조 자막',sample:'지금 주목!',colors:['#322c27','#151515'],ink:'#ffdf4d',y:64,effect:'pop'}
+];
+themes.forEach((theme,index)=>{
+ const label=document.createElement('label');
+ label.className='tile';
+ label.style.setProperty('--preview','linear-gradient(150deg,'+theme.colors.join(',')+')');
+ label.style.color=theme.ink;
+ const radio=document.createElement('input');
+ radio.type='radio';radio.name='design';radio.value=index;radio.checked=index===0;
+ const example=document.createElement('strong');example.textContent=theme.sample;
+ label.append(radio,example,document.createTextNode(theme.name));$('#themes').append(label);
+});
+function plannerView(on){
+ $('#planner').hidden=!on;$('#editor').hidden=on;
+ for(const id of ['planToggle','bMake','bNew'])$('#'+id).hidden=on;
+ if(on)stop();
+ window.scrollTo(0,0);
+}
+$('#planToggle').onclick=()=>plannerView(true);
+$('#resume').onclick=()=>plannerView(false);
+$('#scriptMode').onchange=()=>{const manual=$('#scriptMode').value==='manual';$('#sourceLink').disabled=manual;$('#outputLanguage').disabled=manual};
+$('#batchMedia').onchange=e=>{$('#fileList').textContent=Array.from(e.target.files,f=>f.name).join(' · ')};
+plannerView(true);
+$('#bAI').onclick=async()=>{
+ const topic=$('#topic').value.trim(),url=$('#sourceLink').value.trim(),mode=$('#scriptMode').value;
+ const m=$('#msg'),button=$('#bAI');
+ if(!topic&&(!url||mode==='manual')){m.textContent='주제나 대본을 입력해 주세요.';return}
+ if(mode==='ai'&&url&&!/^https:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\//i.test(url)){m.textContent='공개 유튜브 영상 링크를 넣어 주세요.';return}
+ if((S.title||S.scenes.some(scene=>scene.media)||S.scenes.length!==3||S.scenes[0].cap!=='첫 장면 자막을\n입력하세요')&&!confirm('새 기획을 현재 편집의 장면 목록에 적용할까요? 기존 장면이 있으면 교체돼요.'))return;
+ button.disabled=true;$('#resume').disabled=true;m.textContent='장면을 준비하고 있어요…';
+ try{
+  const files=Array.from($('#batchMedia').files);
+  if(files.length>14)throw new Error('사진·영상은 최대 14개까지 넣을 수 있어요.');
+  const theme=themes[Number(document.querySelector('input[name="design"]:checked').value)];
+  let result;
+  if(mode==='manual'){
+   const lines=topic.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+   if(lines.length>14)throw new Error('직접 입력은 최대 14장면이에요.');
+   result={title:lines[0],scenes:lines.map(line=>({caption:line,narration:line,sec:Math.max(1.5,Math.min(15,Number($('#secs').value)/Math.max(lines.length,files.length)))}))};
+  }else{
+   localStorage.setItem('studio-code',$('#code').value);
+   const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':$('#code').value},body:JSON.stringify({kind:'shorts',topic:topic||'영상의 주요 내용 요약',youtubeUrl:url,seconds:Number($('#secs').value),tone:$('#tone').value,brand:$('#brandDesc').value,extra:'자막·대본 언어: '+$('#outputLanguage').value+' / 디자인: '+theme.name})});
+   result=await response.json();
+   if(!response.ok||!Array.isArray(result.scenes)||!result.scenes.length)throw new Error(result.error||'대본을 만들지 못했어요.');
+  }
+  const mediaIds=[];
+  for(const file of files)mediaIds.push(await addMedia(file));
+  const scenes=Array.from({length:Math.max(mediaIds.length,Math.min(14,result.scenes.length))},(_,i)=>{
+   const row=result.scenes[i]||{};
+   const scene=mk(String(row.caption||'').replace(/\\n/g,'\n'),clamp(Number(row.sec)||3,1.5,15),i);
+   Object.assign(scene,{nar:String(row.narration||''),vis:String(row.visual||''),c1:theme.colors[0],c2:theme.colors[1],media:mediaIds[i]||null});
+   return scene;
+  });
+  stop();Object.assign(S,{scenes,frameHeight:Number($('#frameRatio').value),title:result.title||'',desc:[result.description,...(Array.isArray(result.hashtags)?result.hashtags:[])].filter(Boolean).join(' '),fcol:theme.ink,ypos:theme.y,canim:theme.effect});
+  cur=0;tnow=0;sync();renderList();plannerView(false);draw();save();m.textContent='';
+ }catch(error){m.textContent=error.message||'다시 시도해 주세요.'}
+ finally{button.disabled=false;$('#resume').disabled=false}
+};
 /* ---------- 내보내기 (WebCodecs → mp4) ---------- */
 let busy=false;const yieldNow=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 async function seekAllVideos(t){const {i,lt}=sceneAt(t),idx=[i];if(S.scenes[i+1]&&S.scenes[i].sec-lt<.4)idx.push(i+1);
@@ -2069,7 +2126,7 @@ $('#bMake').onclick=async()=>{
   if(busy)return;const xm=$('#xmsg'),say=t=>xm.textContent=t;
   if(typeof VideoEncoder==='undefined'||typeof AudioEncoder==='undefined'||typeof Mp4Muxer==='undefined'){say('이 브라우저는 영상 만들기를 지원하지 않아요. 최신 크롬(PC)에서 열어 주세요.');return}
   busy=true;$('#bMake').disabled=true;stop();await Promise.all(FONTS.map(f=>document.fonts.load(`40px "${f[0]}"`,'가').catch(()=>{})));
-  const W=1080,H=1920,FPS=30,T=total(),N=Math.ceil(T*FPS),k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');
+  const W=1080,H=S.frameHeight||1920,FPS=30,T=total(),N=Math.ceil(T*FPS),k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');
   let venc=null,aenc=null,err=null;const t0=performance.now();
   try{
     let vc=null;for(const [c,m] of [['avc1.64002A','avc'],['avc1.640032','avc'],['avc1.4d002a','avc'],['vp09.00.40.08','vp9']]){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:10e6,framerate:FPS});if(r.supported){vc={c,m};break}}catch(e){}}
