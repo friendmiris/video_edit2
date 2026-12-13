@@ -153,6 +153,17 @@ function preview(){
   for(let index=0;index<bodyLines.length;index++){
     const text=bodyLines[index];
     if(!text.trim())continue;
+    if(/^\s*[-*•]\s+/.test(text)){
+      const list=document.createElement('ul');
+      list.style.cssText='list-style:none;padding-left:12px;margin:4px 0 16px;font-size:'+size+'px;font-family:"'+get('font').value+'",sans-serif;line-height:1.8';
+      do{
+        const item=document.createElement('li');
+        item.style.cssText='padding-left:1em;text-indent:-1em;margin:5px 0';
+        item.append('•　');appendBlogText(item,bodyLines[index].replace(/^\s*[-*•]\s+/,''));list.append(item);
+        index++;
+      }while(index<bodyLines.length&&/^\s*[-*•]\s+/.test(bodyLines[index]));
+      index--;box.append(list);continue;
+    }
     if(isTableRow(text)){
       const group=[text];
       while(index+1<bodyLines.length&&isTableRow(bodyLines[index+1]))group.push(bodyLines[++index]);

@@ -13,7 +13,7 @@ function tableCells(line){return line.trim().slice(1,-1).split('|').map(cell=>ce
 function appendBlogTable(parent,lines,size,font){
   const table=document.createElement('table');
   table.style.cssText='width:100%;table-layout:fixed;border-collapse:collapse;margin:16px 0;font-size:'+size+'px;font-family:"'+font+'",sans-serif;overflow-wrap:anywhere';
-  const rows=lines.map(tableCells),width=Math.max(...rows.map(row=>row.length));
+  const rows=lines.map(tableCells).filter((cells,i)=>i!==1||!cells.every(cell=>/^:?-{3,}:?$/.test(cell))),width=Math.max(...rows.map(row=>row.length));
   rows.forEach((row,index)=>{
     const tr=document.createElement('tr');
     for(let col=0;col<width;col++){
