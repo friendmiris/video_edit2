@@ -3,6 +3,9 @@ const photos = [];
 let busy = false;
 function setBusy(value) {
   busy = value;
+  get('mosaic').disabled=value;
+  get('copy').disabled=value;
+  get('imageCopy').disabled=value;
   get('generate').disabled = value;
   get('files').disabled = value;
   get('photos').querySelectorAll('button').forEach(button => button.disabled = value);
@@ -38,10 +41,31 @@ function renderPhotos() {
     remove.type = 'button';
     remove.textContent = '삭제';
     remove.onclick = () => { photos.splice(index, 1); renderPhotos(); };
-    figure.append(img, label, remove);
+    figure.append(img, label);
+    if(get('mosaic').checked){
+      const note=document.createElement('p'),edit=document.createElement('button');
+      note.textContent=photo.maskNote||'사진을 확인해 주세요.';edit.type='button';edit.textContent='직접 가리기';
+      edit.onclick=()=>editMask(photo).catch(()=>alert('사진을 열 수 없어요.'));
+      figure.append(note,edit);
+    }
+    figure.append(remove);
     return figure;
   }));
+  if(!get('result').hidden)preview();
 }
+get('mosaic').onchange=async()=>{
+  setBusy(true);
+  try{
+    if(get('mosaic').checked){
+      get('status').textContent='사진에서 얼굴을 찾고 있어요…';
+      for(const photo of photos)await maskPhoto(photo);
+    }else{
+      for(const photo of photos){photo.src=photoOriginals.get(photo)||photo.src;delete photo.maskNote}
+    }
+    get('status').textContent='';renderPhotos();
+  }catch{photos.splice(0);renderPhotos();get('status').textContent='사진을 처리할 수 없어 첨부에서 제외했어요. 다시 선택해 주세요.'}
+  finally{setBusy(false)}
+};
 get('files').onchange = async event => {
   const files = Array.from(event.target.files);
   event.target.value = '';
@@ -49,7 +73,7 @@ get('files').onchange = async event => {
   setBusy(true);
   try {
     const added = [];
-    for (const file of files) added.push(await resizePhoto(file));
+    for (const file of files){const photo=await resizePhoto(file);if(get('mosaic').checked)await maskPhoto(photo);added.push(photo)}
     photos.push(...added);
     renderPhotos();
     get('status').textContent = '';
@@ -120,4 +144,4 @@ get('copy').onclick=async()=>{
 };
 get('plainCopy').onclick=async()=>{preview();try{await navigator.clipboard.writeText(get('preview').innerText);get('plainCopy').textContent='텍스트 복사 완료';setTimeout(()=>get('plainCopy').textContent='텍스트만 복사',1500)}catch{alert('미리보기에서 글을 선택해 복사해 주세요.')}};
 const fields=[...Object.keys(eventFields),'keywords','genre','length','voice','facts','headline','article','tags','font','size'];
-studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>({values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}),restore:data=>{for(const id of fields)get(id).value=data.values[id]??get(id).value;photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
+studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>{if(busy)throw Error('사진 처리 중');return {mosaic:get('mosaic').checked,values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}},restore:data=>{get('mosaic').checked=Boolean(data.mosaic);if(data.mosaic)get('status').textContent='저장본에는 처리된 사진만 들어 있어요. 원본이 필요하면 다시 첨부하세요.';for(const id of fields)get(id).value=data.values[id]??get(id).value;photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
