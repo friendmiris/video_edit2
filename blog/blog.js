@@ -94,7 +94,7 @@ get('compose').onsubmit = async event => {
     if (data.code === 'BAD_CODE') {get('access').hidden=false;get('code').focus();}
     if (!response.ok || !data.article || !data.title) throw new Error(data.error || '초안이 올바르게 생성되지 않았어요.');
     get('headline').value = data.title;
-    get('article').value = data.article;
+    get('article').value = eventIntro(draftRows(payload.topic,data.event)) + data.article.trim();
     get('tags').value = Array.isArray(data.hashtags) ? data.hashtags.join(' ') : '';
     get('result').hidden = false; preview();
     get('status').textContent = '초안이 완성됐어요. [사진 번호] 자리에 해당 사진을 배치하세요.';
@@ -104,6 +104,18 @@ get('compose').onsubmit = async event => {
 };
 const eventFields={schedule:'날짜·시간',venue:'장소',booking:'예약 방법',mapUrl:'네이버 지도'};
 function eventRows(){return Object.entries(eventFields).map(([id,label])=>[id,label,get(id).value.trim()]).filter(row=>row[2]);}
+function draftRows(memo,event={}){
+  const short=memo.trim().match(/^(\d{1,2})[./](\d{1,2})\.?\s*[~～–-]\s*(?:(\d{1,2})[./](?=\d))?(\d{1,2})\.?\s+([^,;\n]+)$/);
+  const inferred={...(event||{})};
+  if(short){
+    inferred.schedule=Number(short[1])+'월 '+Number(short[2])+'일~'+(short[3]?Number(short[3])+'월 ':'')+Number(short[4])+'일';
+    if(!inferred.venue)inferred.venue=short[5];
+  }
+  return Object.entries(eventFields).map(([id,label])=>[id,label,get(id).value.trim()||String(inferred[id]||'').trim()]).filter(row=>row[2]);
+}
+function eventIntro(rows){
+  return rows.length?'## 행사 정보 안내\n'+rows.map(([,label,value])=>label+' | '+value).join('\n')+'\n\n':'';
+}
 function preview(){
   const box=get('preview'),size=Number(get('size').value);
   box.replaceChildren();
@@ -114,7 +126,18 @@ function preview(){
     node.textContent=text;box.append(node);
   }
   line(get('headline').value,'h1',size+10);
-  const rows=eventRows();
+  let body=get('article').value;
+  const rows=[];
+  const lines=body.split('\n');
+  if(lines[0]==='## 행사 정보 안내'){
+    let index=1;
+    for(;index<lines.length;index++){
+      const field=Object.entries(eventFields).find(([,label])=>lines[index].startsWith(label+' | '));
+      if(!field)break;
+      rows.push([...field,lines[index].slice(field[1].length+3)]);
+    }
+    if(rows.length)body=lines.slice(index).join('\n').trimStart();
+  }
   if(rows.length){
     const panel=document.createElement('div');panel.style.cssText='padding:16px;background:#fff4f6;border-left:4px solid #933958;margin-bottom:20px';
     const heading=document.createElement('strong');heading.textContent='행사 정보 안내';heading.style.cssText='font-size:'+(size+4)+'px;color:#802e4d';panel.append(heading);
@@ -125,7 +148,7 @@ function preview(){
     }
     box.append(panel);
   }
-  for(const text of get('article').value.split(/\n+/).filter(Boolean)){
+  for(const text of body.split(/\n+/).filter(Boolean)){
     if(/^##\s/.test(text)){line(text.slice(3),'h2',size+5);continue}
     for(const part of text.split(/(\[사진\s*\d+\])/g).filter(Boolean)){
       const match=part.match(/^\[사진\s*(\d+)\]$/),photo=match&&photos[Number(match[1])-1];
@@ -144,4 +167,4 @@ get('copy').onclick=async()=>{
 };
 get('plainCopy').onclick=async()=>{preview();try{await navigator.clipboard.writeText(get('preview').innerText);get('plainCopy').textContent='텍스트 복사 완료';setTimeout(()=>get('plainCopy').textContent='텍스트만 복사',1500)}catch{alert('미리보기에서 글을 선택해 복사해 주세요.')}};
 const fields=[...Object.keys(eventFields),'keywords','genre','length','voice','facts','headline','article','tags','font','size'];
-studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>{if(busy)throw Error('사진 처리 중');return {mosaic:get('mosaic').checked,values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}},restore:data=>{get('mosaic').checked=Boolean(data.mosaic);if(data.mosaic)get('status').textContent='저장본에는 처리된 사진만 들어 있어요. 원본이 필요하면 다시 첨부하세요.';for(const id of fields)get(id).value=data.values[id]??get(id).value;photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
+studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>{if(busy)throw Error('사진 처리 중');return {bodyVersion:1,mosaic:get('mosaic').checked,values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}},restore:data=>{get('mosaic').checked=Boolean(data.mosaic);if(data.mosaic)get('status').textContent='저장본에는 처리된 사진만 들어 있어요. 원본이 필요하면 다시 첨부하세요.';for(const id of fields)get(id).value=data.values[id]??get(id).value;if(data.visible&&!data.bodyVersion)get('article').value=eventIntro(eventRows())+get('article').value;photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
