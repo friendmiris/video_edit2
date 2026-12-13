@@ -37,7 +37,9 @@ async function blogImage(){
       const rect=node.getBoundingClientRect(),x=rect.left-bounds.left,y=rect.top-bounds.top;
       if(node.tagName==='IMG'){ctx.drawImage(node,x,y,rect.width,rect.height);return}
       const style=getComputedStyle(node);
-      ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,rect.width,rect.height);
+      ctx.fillStyle=style.backgroundColor;
+      for(const fragment of node.getClientRects())ctx.fillRect(fragment.left-bounds.left,fragment.top-bounds.top,fragment.width,fragment.height);
+      if(node.matches('td,th')){ctx.strokeStyle=style.borderColor;ctx.lineWidth=1;ctx.strokeRect(x,y,rect.width,rect.height)}
       if(parseFloat(style.borderLeftWidth)){ctx.fillStyle=style.borderLeftColor;ctx.fillRect(x,y,parseFloat(style.borderLeftWidth),rect.height)}
       node.childNodes.forEach(paint);
     }

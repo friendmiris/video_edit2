@@ -123,7 +123,7 @@ function preview(){
   function line(text,tag,px){
     const node=document.createElement(tag);
     node.style.cssText='font-family:"'+get('font').value+'",sans-serif;font-size:'+px+'px;line-height:1.8;margin:0 0 12px';
-    node.textContent=text;box.append(node);
+    appendBlogText(node,text);box.append(node);
   }
   line(get('headline').value,'h1',size+10);
   let body=get('article').value;
@@ -143,12 +143,21 @@ function preview(){
     const heading=document.createElement('strong');heading.textContent='행사 정보 안내';heading.style.cssText='font-size:'+(size+4)+'px;color:#802e4d';panel.append(heading);
     for(const [id,label,value] of rows){
       const row=document.createElement('p'),key=document.createElement('b');key.textContent=label+'　';row.append(key);row.style.cssText='margin:7px 0;font-size:'+size+'px';
-      if((id==='mapUrl'||id==='booking')&&/^https?:\/\/[^\s]+$/i.test(value)){const a=document.createElement('a');a.href=value;a.textContent=value;row.append(a)}else row.append(value);
+      if((id==='mapUrl'||id==='booking')&&/^https?:\/\/[^\s]+$/i.test(value)){const a=document.createElement('a');a.href=value;a.textContent=value;row.append(a)}else appendBlogText(row,value);
       panel.append(row);
     }
     box.append(panel);
   }
-  for(const text of body.split(/\n+/).filter(Boolean)){
+  const bodyLines=body.split('\n');
+  const isTableRow=text=>/^\s*\|.*\|\s*$/.test(text);
+  for(let index=0;index<bodyLines.length;index++){
+    const text=bodyLines[index];
+    if(!text.trim())continue;
+    if(isTableRow(text)){
+      const group=[text];
+      while(index+1<bodyLines.length&&isTableRow(bodyLines[index+1]))group.push(bodyLines[++index]);
+      appendBlogTable(box,group,size,get('font').value);continue;
+    }
     if(/^##\s/.test(text)){line(text.slice(3),'h2',size+5);continue}
     for(const part of text.split(/(\[사진\s*\d+\])/g).filter(Boolean)){
       const match=part.match(/^\[사진\s*(\d+)\]$/),photo=match&&photos[Number(match[1])-1];
