@@ -64,9 +64,10 @@ get('compose').onsubmit = async event => {
   setBusy(true);
   get('status').textContent = '키워드와 사진을 바탕으로 글을 쓰고 있어요…';
   try {
-    const payload = {kind:'blog',topic:get('keywords').value.trim(),photos:photos.map(photo => photo.src.split(',')[1]),genre:get('genre').value,length:get('length').value,tone:get('voice').value,facts:get('facts').value};
+    const payload = {kind:'blog',topic:get('keywords').value.trim(),photos:photos.map(photo => photo.src.split(',')[1]),genre:get('genre').value,length:get('length').value,tone:get('voice').value,facts:[...eventRows().filter(([id])=>id!=='mapUrl').map(([,label,value])=>label+' '+value),get('facts').value].join('\n')};
     const response = await fetch('/api/generate', {method:'POST',headers:{'Content-Type':'application/json','x-access-code':get('code').value},body:JSON.stringify(payload)});
     const data = await response.json();
+    if (data.code === 'BAD_CODE') {get('access').hidden=false;get('code').focus();}
     if (!response.ok || !data.article || !data.title) throw new Error(data.error || '초안이 올바르게 생성되지 않았어요.');
     get('headline').value = data.title;
     get('article').value = data.article;
@@ -77,6 +78,8 @@ get('compose').onsubmit = async event => {
   } catch (error) {get('status').textContent = error.message || '잠시 후 다시 시도해 주세요.';}
   finally {setBusy(false);}
 };
+const eventFields={schedule:'날짜·시간',venue:'장소',booking:'예약 방법',mapUrl:'네이버 지도'};
+function eventRows(){return Object.entries(eventFields).map(([id,label])=>[id,label,get(id).value.trim()]).filter(row=>row[2]);}
 function preview(){
   const box=get('preview'),size=Number(get('size').value);
   box.replaceChildren();
@@ -87,6 +90,17 @@ function preview(){
     node.textContent=text;box.append(node);
   }
   line(get('headline').value,'h1',size+10);
+  const rows=eventRows();
+  if(rows.length){
+    const panel=document.createElement('div');panel.style.cssText='padding:16px;background:#fff4f6;border-left:4px solid #933958;margin-bottom:20px';
+    const heading=document.createElement('strong');heading.textContent='행사 정보 안내';heading.style.cssText='font-size:'+(size+4)+'px;color:#802e4d';panel.append(heading);
+    for(const [id,label,value] of rows){
+      const row=document.createElement('p'),key=document.createElement('b');key.textContent=label+'　';row.append(key);row.style.cssText='margin:7px 0;font-size:'+size+'px';
+      if((id==='mapUrl'||id==='booking')&&/^https?:\/\/[^\s]+$/i.test(value)){const a=document.createElement('a');a.href=value;a.textContent=value;row.append(a)}else row.append(value);
+      panel.append(row);
+    }
+    box.append(panel);
+  }
   for(const text of get('article').value.split(/\n+/).filter(Boolean)){
     if(/^##\s/.test(text)){line(text.slice(3),'h2',size+5);continue}
     for(const part of text.split(/(\[사진\s*\d+\])/g).filter(Boolean)){
@@ -96,12 +110,14 @@ function preview(){
   }
   line(get('tags').value,'p',size-2);
 }
+get('eventInfo').addEventListener('input',preview);
 get('result').addEventListener('input',preview);
 get('copy').onclick=async()=>{
   preview();const box=get('preview');
-  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([box.outerHTML],{type:'text/html'}),'text/plain':new Blob([box.innerText],{type:'text/plain'})})])}
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob(['<meta charset="utf-8">'+box.outerHTML],{type:'text/html'}),'text/plain':new Blob([box.innerText],{type:'text/plain'})})])}
   catch{const range=document.createRange();range.selectNodeContents(box);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);if(!document.execCommand('copy')){alert('미리보기를 선택했어요. Ctrl+C를 눌러 주세요.');return}selection.removeAllRanges()}
   get('copy').textContent='복사 완료';setTimeout(()=>get('copy').textContent='서식 포함 복사',1600);
 };
-const fields=['keywords','genre','length','voice','facts','headline','article','tags','font','size'];
-studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>({values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}),restore:data=>{for(const id of fields)get(id).value=data.values[id];photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
+get('plainCopy').onclick=async()=>{preview();try{await navigator.clipboard.writeText(get('preview').innerText);get('plainCopy').textContent='텍스트 복사 완료';setTimeout(()=>get('plainCopy').textContent='텍스트만 복사',1500)}catch{alert('미리보기에서 글을 선택해 복사해 주세요.')}};
+const fields=[...Object.keys(eventFields),'keywords','genre','length','voice','facts','headline','article','tags','font','size'];
+studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>({values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}),restore:data=>{for(const id of fields)get(id).value=data.values[id]??get(id).value;photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});
