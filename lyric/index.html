@@ -2150,7 +2150,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 
 </script>
-<script>
+<script src="../projects.js"></script><script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const r2=v=>Math.round(v*100)/100,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -3313,7 +3313,9 @@ function openHelp(){
 $('#bHelp').onclick=openHelp;
 window.__LE={parseTimed,applyTimed,S,render,buildZip,openProject,loadProject,MEDIA,TR,FXL,MOT,FITS,FILL,addMedia,newClip,audio,doTransition,drawFx,undo,redo,snap,select,splitSel,dupSel,delSel};
 bindStyleUI();setSize();ensureFont();buildTimeline();syncUI();updateTime(0);buildProps();
-bootProject();
+bootProject().then(()=>studioProjects.register({type:'lyric',title:()=>S.tracks[0]?.name||'가사 영상',capture:buildZip,restore:async blob=>{
+    const zip=await JSZip.loadAsync(blob);await loadProject(JSON.parse(await zip.file('project.json').async('string')),async name=>zip.file(name)?.async('blob'));
+  }}));
 })();
 </script>
 </body>

@@ -97,7 +97,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}label>tex
 </section>
 </div>
 <script src="./assets/png-zip.js"></script>
-<script>
+<script src="../projects.js"></script><script>
 (()=>{
 const $=s=>document.querySelector(s);
 const FONTS=[['Noto Sans KR','400;700;900'],['Black Han Sans','400'],['Do Hyeon','400'],['Jua','400'],['Gowun Batang','400;700'],['Noto Serif KR','400;700;900'],['Nanum Myeongjo','400;700;800'],['Gaegu','400;700'],['Nanum Pen Script','400']];
@@ -452,6 +452,11 @@ Promise.all([['sample','cafe'],['coffee','coffee'],['dessert','dessert']].map(as
  const img=await loadImg('./assets/'+name+'-sample.jpg');
  if(img)IMG.set(key,img);
 })).then(paintTpls);
-window.__C2={get cards(){return cards},show,D:()=>D};
+studioProjects.register({type:'cardnews2',title:()=>cards[0]?.title||$('#script').value,capture:()=>({D,cards,cur,fields:Object.fromEntries(['yt','script','count','tone'].map(id=>[id,$('#'+id).value])),ai:$('#useAI').checked}),restore:async data=>{
+    for(const [id,value] of Object.entries(data.fields))$('#'+id).value=value;
+    $('#useAI').checked=data.ai;tp.children[data.D.tpl]?.click();D=data.D;syncD();
+    for(const card of data.cards)if(card.img?.startsWith('data:'))IMG.set(card.img,await loadImg(card.img));
+    if(data.cards.length){show(data.cards);cur=data.cur;sync();render()}
+  }});window.__C2={get cards(){return cards},show,D:()=>D};
 })();
 </script></body></html>

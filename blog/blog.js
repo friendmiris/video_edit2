@@ -71,13 +71,37 @@ get('compose').onsubmit = async event => {
     get('headline').value = data.title;
     get('article').value = data.article;
     get('tags').value = Array.isArray(data.hashtags) ? data.hashtags.join(' ') : '';
-    get('result').hidden = false;
+    get('result').hidden = false; preview();
     get('status').textContent = '초안이 완성됐어요. [사진 번호] 자리에 해당 사진을 배치하세요.';
     get('result').scrollIntoView({behavior:'smooth'});
   } catch (error) {get('status').textContent = error.message || '잠시 후 다시 시도해 주세요.';}
   finally {setBusy(false);}
 };
-get('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(['headline','article','tags'].map(id=>get(id).value).join('\n\n')); get('status').textContent='전체 글을 복사했어요.';get('copy').textContent='복사 완료';setTimeout(()=>get('copy').textContent='글 전체 복사',1800); }
-  catch {get('status').textContent='텍스트를 선택해 복사해 주세요.';}
+function preview(){
+  const box=get('preview'),size=Number(get('size').value);
+  box.replaceChildren();
+  box.style.cssText='background:white;color:#302a2c;padding:24px;overflow-wrap:anywhere';
+  function line(text,tag,px){
+    const node=document.createElement(tag);
+    node.style.cssText='font-family:"'+get('font').value+'",sans-serif;font-size:'+px+'px;line-height:1.8;margin:0 0 12px';
+    node.textContent=text;box.append(node);
+  }
+  line(get('headline').value,'h1',size+10);
+  for(const text of get('article').value.split(/\n+/).filter(Boolean)){
+    if(/^##\s/.test(text)){line(text.slice(3),'h2',size+5);continue}
+    for(const part of text.split(/(\[사진\s*\d+\])/g).filter(Boolean)){
+      const match=part.match(/^\[사진\s*(\d+)\]$/),photo=match&&photos[Number(match[1])-1];
+      if(photo){const img=document.createElement('img');img.src=photo.src;img.alt=photo.name;img.style.maxWidth='100%';box.append(img)}else line(part,'p',size);
+    }
+  }
+  line(get('tags').value,'p',size-2);
+}
+get('result').addEventListener('input',preview);
+get('copy').onclick=async()=>{
+  preview();const box=get('preview');
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([box.outerHTML],{type:'text/html'}),'text/plain':new Blob([box.innerText],{type:'text/plain'})})])}
+  catch{const range=document.createRange();range.selectNodeContents(box);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);if(!document.execCommand('copy')){alert('미리보기를 선택했어요. Ctrl+C를 눌러 주세요.');return}selection.removeAllRanges()}
+  get('copy').textContent='복사 완료';setTimeout(()=>get('copy').textContent='서식 포함 복사',1600);
 };
+const fields=['keywords','genre','length','voice','facts','headline','article','tags','font','size'];
+studioProjects.register({type:'blog',title:()=>get('headline').value||get('keywords').value,capture:()=>({values:Object.fromEntries(fields.map(id=>[id,get(id).value])),photos,visible:!get('result').hidden}),restore:data=>{for(const id of fields)get(id).value=data.values[id];photos.splice(0,photos.length,...data.photos);renderPhotos();get('result').hidden=!data.visible;preview()}});

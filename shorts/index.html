@@ -18,13 +18,13 @@ main{flex:1;display:grid;grid-template-columns:310px 1fr 330px;min-height:0}asid
 </style><link rel="stylesheet" href="../studio-form.css"><style>
 [hidden]{display:none!important}body:has(#planner:not([hidden])){background:#faf5ef;height:auto;color:#282024}body:has(#planner:not([hidden])) header{background:#fffdfb;color:#282024;border-color:#eadbd9}body:has(#planner:not([hidden])) header .home{color:#282024}
 #planner .row{display:flex;flex-wrap:wrap}#planner .row>div{flex:1 1 150px}#planner #msg{color:#a52d59}#planner details{margin-bottom:12px}#planner .hint{color:#765b60}
-</style></head><body>
+</style><style>#planner{max-width:1120px;padding:24px clamp(12px,3vw,46px);margin:auto}#planner .panel{background:#fff;border-color:#e9dbe0;border-radius:16px}#planner #topic{background:#fffafa;border-radius:12px;min-height:144px}#themes{display:flex;overflow-x:auto;gap:12px}#themes .tile{min-width:125px;min-height:180px;justify-content:flex-end;background-size:cover;background-position:center}#themes .tile:nth-child(1){background-image:linear-gradient(transparent,#211623db),url(../cardnews2/assets/cafe-sample.jpg)}#themes .tile:nth-child(2){background-image:linear-gradient(transparent,#351726db),url(../cardnews2/assets/coffee-sample.jpg)}#themes .tile:nth-child(3){background-image:linear-gradient(transparent,#132f32db),url(../cardnews2/assets/dessert-sample.jpg)}#themes .tile:has(:checked){outline:3px solid #af5277;outline-offset:-3px}</style></head><body>
 <header><a class="home" href="../">🏠 콘텐츠 스튜디오</a><b>· 📱 유튜브 쇼츠</b><span style="flex:1"></span><button id="planToggle" hidden>기획 화면</button><a href="../guide/#shorts" target="_blank" rel="noopener" style="color:inherit">사용법</a><button id="bNew">새로 만들기</button><button id="bMake" class="pri">⚡ 영상(mp4) 만들기</button></header>
-<div id="planner" class="studioForm"><div class="flow"><a href="../">콘텐츠 스튜디오</a><a href="../blog/">블로그 글쓰기</a></div><h1>쇼츠 빠르게 만들기</h1><div class="panel"> <label>주제 또는 직접 쓴 대본</label><textarea id="topic" rows="5" placeholder="예) 월세 지원금 신청할 때 꼭 알아야 할 3가지"></textarea>
+<div id="planner" class="studioForm"><div class="flow"><a href="../">콘텐츠 스튜디오</a><a href="../blog/">블로그 글쓰기</a></div><h1>쇼츠 빠르게 만들기</h1><div class="panel"> <label>주제 또는 직접 쓴 대본</label><textarea id="topic" rows="5" placeholder="예) 월세 지원금 신청할 때 꼭 알아야 할 3가지"></textarea> <div class="flow"><label>공개 유튜브 링크 (선택)<input type="url" id="sourceLink" placeholder="https://youtu.be/…"></label><label>사진·영상 첨부<input type="file" id="batchMedia" multiple accept="image/*,video/*"></label></div><p id="fileList" class="quiet"></p>
+
  <div class="row"><div><label>길이</label><select id="secs"><option>20</option><option selected>30</option><option>45</option><option>60</option></select></div><div><label>말투</label><select id="tone"><option>친근하고 쉬운 말투</option><option>전문적이고 신뢰감 있는</option><option>감성적인</option><option>유머러스한</option></select></div></div>
  <label>채널/브랜드 설명 (선택)</label><input id="brandDesc" placeholder="예) 광주 청년 정보 채널">
- <div class="flow"><label>공개 유튜브 링크 (선택)<input type="url" id="sourceLink" placeholder="https://youtu.be/…"></label><label>사진·영상 첨부<input type="file" id="batchMedia" multiple accept="image/*,video/*"></label></div><p id="fileList" class="quiet"></p>
- <div class="flow"><label>화면 비율<select id="frameRatio"><option value="1920">9:16 세로</option><option value="1350">4:5 세로</option><option value="1080">1:1 정사각</option></select></label><label>대본 방식<select id="scriptMode"><option value="ai">AI 자동 작성</option><option value="manual">직접 입력 · 줄마다 한 장면</option></select></label><label>대본 언어<select id="outputLanguage"><option>한국어</option><option>영어</option><option>일본어</option></select></label></div></div>
+<div class="flow"><label>화면 비율<select id="frameRatio"><option value="1920">9:16 세로</option><option value="1350">4:5 세로</option><option value="1080">1:1 정사각</option></select></label><label>대본 방식<select id="scriptMode"><option value="ai">AI 자동 작성</option><option value="manual">직접 입력 · 줄마다 한 장면</option></select></label><label>대본 언어<select id="outputLanguage"><option>한국어</option><option>영어</option><option>일본어</option></select></label></div></div>
  <div class="panel"><h2>영상 디자인</h2><div id="themes" class="styles"></div></div>
  <div class="row fit" style="margin-top:10px"><button id="bAI" class="primary">장면 만들기</button></div><div id="msg"></div>
  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">접속 코드</summary><label>접속 코드 (관리자가 정한 경우만)</label><input id="code" type="password"></details>
@@ -1957,7 +1957,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
 })();
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 </script>
-<script>
+<script src="../projects.js"></script><script>
 (()=>{
 const $=s=>document.querySelector(s);
 const FONTS=[['Black Han Sans','400'],['Do Hyeon','400'],['Jua','400'],['Noto Sans KR','400;700;900'],['Gowun Batang','400;700'],['Gaegu','400;700'],['Nanum Pen Script','400'],['Song Myung','400']];
@@ -2047,7 +2047,7 @@ $('#bDel').onclick=()=>{if(S.scenes.length<2)return toast('장면은 1개 이상
 $('#bUp').onclick=()=>{if(cur<1)return;[S.scenes[cur-1],S.scenes[cur]]=[S.scenes[cur],S.scenes[cur-1]];cur--;renderList();draw();save()};
 $('#bDn').onclick=()=>{if(cur>=S.scenes.length-1)return;[S.scenes[cur+1],S.scenes[cur]]=[S.scenes[cur],S.scenes[cur+1]];cur++;renderList();draw();save()};
 $('#bPlay').onclick=play;$('#bStart').onclick=()=>seek(0);
-$('#bNew').onclick=()=>{if(!confirm('지금 작업을 지우고 새로 시작할까요?'))return;stop();S.scenes=[mk('첫 장면 자막을\n입력하세요',4,0),mk('두 번째 장면',4,1),mk('구독과 좋아요!',3,2)];S.title=S.desc='';MBUF=null;MUSIC=null;S.musicName='';cur=0;tnow=0;sync();renderList();draw();save()};
+$('#bNew').onclick=()=>{if(!confirm('지금 작업을 지우고 새로 시작할까요?'))return;studioProjects.reset();stop();S.scenes=[mk('첫 장면 자막을\n입력하세요',4,0),mk('두 번째 장면',4,1),mk('구독과 좋아요!',3,2)];S.title=S.desc='';MBUF=null;MUSIC=null;S.musicName='';cur=0;tnow=0;sync();renderList();draw();save()};
 $('#bCopyDesc').onclick=async()=>{try{await navigator.clipboard.writeText(S.title+'\n\n'+S.desc);toast('복사했어요')}catch(e){toast('직접 선택해서 복사해 주세요')}};
 $('#bCopyScript').onclick=async()=>{const t=S.scenes.map((s,i)=>(i+1)+'. '+(s.nar||s.cap)).join('\n');try{await navigator.clipboard.writeText(t);toast('대본을 복사했어요')}catch(e){toast('복사하지 못했어요')}};
 $('#bMusic').onclick=()=>$('#fMusic').click();
@@ -2155,6 +2155,22 @@ $('#bMake').onclick=async()=>{
 let sv=0;function save(){clearTimeout(sv);sv=setTimeout(()=>{const o=JSON.parse(JSON.stringify(S));o.media={};for(const [id,m] of MEDIA)if(m.kind==='image')o.media[id]={kind:'image',data:m.data};DB.set('main',{S:o,musicName:S.musicName})},500)}
 (async()=>{const d=await DB.get('main');if(d&&d.S&&d.S.scenes&&d.S.scenes.length){const m=d.S.media||{};delete d.S.media;for(const id in m){MEDIA.set(id,{kind:'image',data:m[id].data,el:await loadImg(m[id].data)})}S=Object.assign(S,d.S);
    S.scenes.forEach(sc=>{if(sc.media&&!MEDIA.has(sc.media))sc.media=null})}
- await Promise.all(FONTS.map(f=>document.fonts.load(`40px "${f[0]}"`,'가').catch(()=>{})));sync();renderList();draw();setTimeout(draw,700);window.__SH={S,MEDIA,draw,get blob(){return window.__lastBlob}}})();
+ await Promise.all(FONTS.map(f=>document.fonts.load(`40px "${f[0]}"`,'가').catch(()=>{})));sync();renderList();draw();setTimeout(draw,700);await studioProjects.register({type:'shorts',title:()=>S.title||$('#topic').value,capture:()=>({
+    state:S, music:MUSIC, planning:!$('#planner').hidden, design:document.querySelector('[name=design]:checked').value,
+    files:Array.from($('#batchMedia').files),fields:Object.fromEntries(['topic','secs','tone','brandDesc','sourceLink','frameRatio','scriptMode','outputLanguage'].map(id=>[id,$('#'+id).value])),
+    media:Array.from(new Set(S.scenes.map(scene=>scene.media).filter(Boolean)),id=>{const m=MEDIA.get(id);return [id,m.kind,m.blob||m.data]})
+  }),restore:async data=>{
+    for(const [id,kind,value] of data.media){
+      if(kind==='video'){const key=await addMedia(value);MEDIA.set(id,MEDIA.get(key));MEDIA.delete(key)}
+      else MEDIA.set(id,{kind,data:value,el:await loadImg(value)});
+    }
+    MUSIC=data.music;MBUF=MUSIC?await getAC().decodeAudioData(await MUSIC.arrayBuffer()):null;
+    S=data.state;cur=0;tnow=0;
+    for(const [id,value] of Object.entries(data.fields))$('#'+id).value=value;
+    document.querySelectorAll('[name=design]')[Number(data.design)].checked=true;
+    const transfer=new DataTransfer();data.files.forEach(file=>transfer.items.add(file));$('#batchMedia').files=transfer.files;
+    $('#batchMedia').dispatchEvent(new Event('change'));$('#scriptMode').dispatchEvent(new Event('change'));
+    sync();renderList();plannerView(data.planning);draw();
+  }});window.__SH={S,MEDIA,draw,get blob(){return window.__lastBlob}}})();
 })();
 </script></body></html>
